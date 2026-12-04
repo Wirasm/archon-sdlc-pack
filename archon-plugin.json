@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "kind": "workflow-pack",
+  "name": "archon-sdlc-pack",
+  "owner": "Wirasm",
+  "description": "The queue-based SDLC pack that shipped bundled with Archon up to 0.18.0: issues in, merged pull requests out",
+  "compatibility": {
+    "archon": ">=0.18.0"
+  },
+  "entrypoints": {
+    "archon-build-pick": "build-pick/archon-build-pick.yaml",
+    "archon-build-queue": "build-queue/archon-build-queue.yaml",
+    "archon-build": "build-route/archon-build.yaml",
+    "archon-deliver": "deliver/archon-deliver.yaml",
+    "archon-discoveries": "discoveries/archon-discoveries.yaml",
+    "archon-implement": "implement/archon-implement.yaml",
+    "archon-intake": "intake/archon-intake.yaml",
+    "archon-investigate": "investigate/archon-investigate.yaml",
+    "archon-merge-pick": "merge-pick/archon-merge-pick.yaml",
+    "archon-merge-queue": "merge-queue/archon-merge-queue.yaml",
+    "archon-metrics-prs": "metrics-prs/archon-metrics-prs.yaml",
+    "archon-metrics-test-value-calibrate": "metrics-test-value-calibrate/archon-metrics-test-value-calibrate.yaml",
+    "archon-metrics-test-value-judge": "metrics-test-value-judge/archon-metrics-test-value-judge.yaml",
+    "archon-metrics-test-value": "metrics-test-value/archon-metrics-test-value.yaml",
+    "archon-plan": "plan/archon-plan.yaml",
+    "archon-pr": "pr/archon-pr.yaml",
+    "archon-review": "review/archon-review.yaml",
+    "archon-ship": "ship/archon-ship.yaml",
+    "archon-simplify": "simplify/archon-simplify.yaml",
+    "archon-split": "split/archon-split.yaml",
+    "archon-triage": "triage-entry/archon-triage.yaml",
+    "archon-triage-block": "triage/archon-triage-block.yaml"
+  }
+}
