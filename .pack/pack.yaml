@@ -1,4 +1,4 @@
-# The SDLC pack's settings. A project sets them in `.archon/packs/sdlc.yaml`, under
+# The SDLC pack's settings. A project sets them in `.archon/packs/Wirasm.archon-sdlc-pack.yaml`, under
 # `settings:`; the README's setup guide says what each one does.
 inputs:
   ci:
@@ -71,7 +71,7 @@ forge:
     - workitem.label.remove
 
 # The trigger bindings the pack recommends. Nothing here starts a run: an operator writes
-# them for one repository with `archon pack bindings sdlc` and registers each file.
+# them for one repository with `archon pack bindings Wirasm.archon-sdlc-pack` and registers each file.
 # The README's setup guide says how. https://github.com/Wirasm/archon-sdlc-pack/blob/main/docs/sdlc-operations.md says,
 # queue by queue, why each capacity and overlap is what it is.
 #

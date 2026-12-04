@@ -1,13 +1,13 @@
 ---
 title: The SDLC factory
-description: What the bundled sdlc pack's factory is, where its setup guide lives, everything it writes and how to stop it.
+description: What the SDLC pack's factory is, where its setup guide lives, everything it writes and how to stop it.
 category: getting-started
 audience: [user]
 sidebar:
   order: 4
 ---
 
-The bundled `sdlc` pack is a software factory made of five queues. You write an issue; intake triages it, the split queue files the issues a large item splits into when it can't be built as one, the build queue works it to a reviewed pull request, and the merge queue merges it. When a run reaches a decision it can't make, it pauses as one attention item for you to answer. This page says what the factory is, what it writes, and how to stop it. The setup steps are in the pack's README.
+The SDLC pack is a software factory made of five queues. You write an issue; intake triages it, the split queue files the issues a large item splits into when it can't be built as one, the build queue works it to a reviewed pull request, and the merge queue merges it. When a run reaches a decision it can't make, it pauses as one attention item for you to answer. This page says what the factory is, what it writes, and how to stop it. The setup steps are in the pack's README.
 
 | Queue | What it does |
 |---|---|
@@ -21,7 +21,7 @@ Every workflow in the pack is described in [SDLC pack workflows](sdlc-workflows.
 
 ## Set it up
 
-The pack's README owns the setup: [Set up the pack](https://github.com/coleam00/Archon/blob/dev/.archon/workflows/sdlc/README.md#set-up-the-pack). It is an ordered guide with the command for each step, the check that proves it and the decisions that are yours, written so you can point your coding agent at it. It covers the forge plugin and credential, the maintainer list, the pack's settings, a first run of each queue by hand, answering what the factory asks, and the trigger bindings that let it run on its own.
+The pack's README owns the setup: [Set up the pack](../README.md#set-up-the-pack). It is an ordered guide with the command for each step, the check that proves it and the decisions that are yours, written so you can point your coding agent at it. It covers the forge plugin and credential, the maintainer list, the pack's settings, a first run of each queue by hand, answering what the factory asks, and the trigger bindings that let it run on its own.
 
 Before the first run, write an issue the factory can build. The issue body is the contract every round is measured against: state the problem, why it is worth solving, why now, the desired outcome, the invariants, and acceptance; see [The input is the contract](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/getting-started/quick-start.md#the-input-is-the-contract). The build queue asks you for a missing element instead of guessing it.
 

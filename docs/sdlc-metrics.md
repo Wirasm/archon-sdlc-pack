@@ -1,6 +1,6 @@
 ---
 title: SDLC factory metrics
-description: The metrics the bundled sdlc pack records about its pull requests, issues, review rounds and tests, what each one counts and what it misses.
+description: The metrics the SDLC pack records about its pull requests, issues, review rounds and tests, what each one counts and what it misses.
 category: guides
 area: workflows
 audience: [user, operator]
@@ -9,22 +9,22 @@ sidebar:
   order: 15
 ---
 
-The bundled `sdlc` pack records what its factory produced as [metrics](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/guides/metrics.md), for `archon metrics` and the console's Metrics page to aggregate. This page says what each metric counts. The [metrics guide](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/guides/metrics.md) says how records are counted, how `--compare` and `--by-model` split them, and how cost is reported.
+The SDLC pack records what its factory produced as [metrics](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/guides/metrics.md), for `archon metrics` and the console's Metrics page to aggregate. This page says what each metric counts. The [metrics guide](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/guides/metrics.md) says how records are counted, how `--compare` and `--by-model` split them, and how cost is reported.
 
 Two workflows record them. Neither holds state; each reads its pull requests again on every run, and a re-run replaces the earlier records.
 
 `archon-metrics-prs` records one window per run: the pull requests opened, merged or closed and the issues built or merged in the last seven days, or since `--input since=<date or Nd>`. The engine keeps the latest record per metric and subject, so the records of older pull requests and issues stand. A node's output is capped at 64 MiB, which every record of a long history exceeds. To record an install's history for the first time, run one slice at a time, about three days each on an install that built many issues a day, and use a shorter slice if a run fails on the output cap:
 
 ```bash
-archon workflow run archon-metrics-prs --input since=2026-01-01 --input until=2026-01-04
+archon workflow run Wirasm/archon-sdlc-pack:archon-metrics-prs --input since=2026-01-01 --input until=2026-01-04
 ```
 
 ```bash
-archon workflow run archon-metrics-prs
-archon workflow run archon-metrics-test-value --input since=7d
+archon workflow run Wirasm/archon-sdlc-pack:archon-metrics-prs
+archon workflow run Wirasm/archon-sdlc-pack:archon-metrics-test-value --input since=7d
 ```
 
-The pack installs no binding. The `metrics-prs` and `metrics-test-value` bindings that [`archon pack bindings sdlc`](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/cli.md#pack-bindings) writes refresh the records on a schedule, with `overlap: skip`; the test-value binding judges the last day's merges.
+The pack installs no binding. The `metrics-prs` and `metrics-test-value` bindings that [`archon pack bindings Wirasm.archon-sdlc-pack`](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/cli.md#pack-bindings) writes refresh the records on a schedule, with `overlap: skip`; the test-value binding judges the last day's merges.
 
 ## Which pull requests count
 
@@ -120,7 +120,7 @@ Given `lines_since`, `archon-metrics-prs` also records the lines each factory pu
 A test file is one under a `__tests__`, `test`, `tests` or `spec` directory, or named `*.test.*`, `*.spec.*`, `*_test.*`, `*_spec.*` or `test_*`. Lines are counted from the patches the forge's `pr.files` reports, one read per pull request, so the window sets the cost. A pull request with a file the forge reports without a patch, such as a binary or a very large diff, is listed in `lines_skipped` and counts in neither. The records are evidence and gate nothing. The test-to-production ratio across a pack change is the two values divided, on each side of the cut:
 
 ```bash
-archon workflow run archon-metrics-prs --input lines_since=30d
+archon workflow run Wirasm/archon-sdlc-pack:archon-metrics-prs --input lines_since=30d
 archon metrics sdlc.test_lines_added --compare <when this checkout picked up a pack change>
 archon metrics sdlc.production_lines_added --compare <when this checkout picked up a pack change>
 ```

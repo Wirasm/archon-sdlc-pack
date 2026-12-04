@@ -1,5 +1,51 @@
 # SDLC pack
 
+This is the queue-based SDLC pack that shipped bundled with Archon up to 0.18.0. It
+lives here so the operators who run it can keep running it. In later Archon releases the
+bundled SDLC pack becomes a small reference implementation for learning to build
+workflows, and the actively developed software factory is
+[archon-software-factory](https://github.com/dynamous-community/archon-software-factory),
+maintained by Rasmus Widing.
+
+This repository keeps the pack as it shipped in Archon 0.18.0. It gets no new features.
+It is tested against Archon 0.18.x; a later Archon release can change an engine feature
+it relies on.
+
+## Install
+
+```bash
+archon plugin add Wirasm/archon-sdlc-pack@v0.18.0
+```
+
+Once installed, the pack has a different name than the bundled copy had. Everything
+below already uses the installed names:
+
+| | Bundled in Archon 0.18.0 | Installed from this repository |
+|---|---|---|
+| Run a workflow | `archon workflow run archon-intake` | `archon workflow run Wirasm/archon-sdlc-pack:archon-intake` |
+| Settings file | `.archon/packs/sdlc.yaml` | `.archon/packs/Wirasm.archon-sdlc-pack.yaml` |
+| Bindings | `archon pack bindings sdlc ...` | `archon pack bindings Wirasm.archon-sdlc-pack ...` |
+| Resource names | `sdlc:<host>/<owner>/<name>:<resource>` | `Wirasm.archon-sdlc-pack:<host>/<owner>/<name>:<resource>` |
+| Policy files | `.archon/sdlc/policy/` | unchanged |
+
+A bare workflow name such as `archon-intake` still runs Archon's bundled workflow, so
+always use the qualified name.
+
+### Move from the bundled pack
+
+1. Let in-flight SDLC runs finish, or abandon them.
+2. Remove the bundled pack's binding files from the triggers directory.
+   `archon trigger check` lists them.
+3. Install this pack with the command above.
+4. Rename `.archon/packs/sdlc.yaml` to `.archon/packs/Wirasm.archon-sdlc-pack.yaml`.
+5. Write and register the bindings again, as [Set up the pack](#set-up-the-pack) says.
+
+The operator docs from Archon's docs site at 0.18.0 are in [`docs/`](docs/):
+[the factory](docs/sdlc-factory.md), [operations](docs/sdlc-operations.md),
+[workflows](docs/sdlc-workflows.md) and [metrics](docs/sdlc-metrics.md).
+
+## About the pack
+
 This pack turns issues into merged pull requests. Intake triages each issue, the build
 queue takes a triaged issue to a reviewed pull request, the merge queue merges it, and
 the discoveries drain files what runs noticed outside their task. A run that reaches a
@@ -10,7 +56,7 @@ This file has two parts. [Set up the pack](#set-up-the-pack) is a guide to insta
 pack on one repository, written so a coding agent can follow it for its user.
 [Author conventions](#author-conventions) is for people changing the pack.
 
-How the queues behave once they run is on the docs site:
+How the queues behave once they run is in [`docs/`](docs/):
 
 - [Operate the SDLC factory](docs/sdlc-operations.md): work items and claims, and
   each queue's pickup, decisions, questions and record, including work orders and
@@ -46,9 +92,8 @@ archon doctor
 archon validate workflows
 ```
 
-`doctor` exits 0 when no check fails. `validate workflows` reports every bundled
-workflow as `ok`; it also checks the pack settings from step 6 once they exist. The
-third command lists the workflow when the pack is available in this checkout.
+`doctor` exits 0 when no check fails. `validate workflows` reports every
+workflow as `ok`, this pack's included; it also checks the pack settings from step 6 once they exist.
 
 If `doctor` reports no provider, add one with `archon provider add <claude|codex|pi>`.
 If it reports no default provider, set one: `archon ai default <claude|codex|pi>`.
@@ -147,7 +192,7 @@ survive.
 
 ### 6. Choose the pack settings
 
-A project sets the pack's settings in `.archon/packs/sdlc.yaml`, under `settings:`,
+A project sets the pack's settings in `.archon/packs/Wirasm.archon-sdlc-pack.yaml`, under `settings:`,
 committed so isolated runs see it:
 
 ```yaml
@@ -259,7 +304,7 @@ Start each run with `--detach`, which returns at once and prints the run's id, t
 wait for it:
 
 ```bash
-archon workflow run archon-intake --input number=42 --detach
+archon workflow run Wirasm/archon-sdlc-pack:archon-intake --input number=42 --detach
 archon workflow wait <run-id> --json
 ```
 
@@ -281,7 +326,7 @@ or `parked`), and `value.facts.merge.status` is the merge queue's (`waiting`, `a
 its status and its artifacts, not the stage's decision.
 
 ```bash
-archon workflow run archon-build-queue --input number=42 --item issue-42 --detach
+archon workflow run Wirasm/archon-sdlc-pack:archon-build-queue --input number=42 --item issue-42 --detach
 archon workflow wait <run-id> --json
 archon state get work/42
 ```
@@ -291,11 +336,11 @@ run is on the issue's item (`--item issue-42`), where the engine admits one buil
 a time, so two runs never build one issue. A round that continues a pull request starts
 its review from the review the earlier round published, not from the start.
 `archon-build-pick` starts a build for every waiting issue, or for the work you describe
-in words: `archon workflow run archon-build-pick "build the retry fix"`.
+in words: `archon workflow run Wirasm/archon-sdlc-pack:archon-build-pick "build the retry fix"`.
 
 ```bash
-archon workflow run archon-merge-queue --item issue-42 --detach
-archon workflow run archon-discoveries --detach
+archon workflow run Wirasm/archon-sdlc-pack:archon-merge-queue --item issue-42 --detach
+archon workflow run Wirasm/archon-sdlc-pack:archon-discoveries --detach
 ```
 
 The merge stage decides the issue's pull request, the one the build queue finished: it
@@ -315,7 +360,7 @@ take one that ended not ready further, start it again in the same worktree with 
 item and your note:
 
 ```bash
-archon workflow run archon-deliver --adopt <run-id> "#42: the flaky test is out of scope; skip it"
+archon workflow run Wirasm/archon-sdlc-pack:archon-deliver --adopt <run-id> "#42: the flaky test is out of scope; skip it"
 ```
 
 ### 9. Answer what the pack asks
@@ -389,7 +434,7 @@ not a pack binding.
 checkout:
 
 ```bash
-archon pack bindings sdlc \
+archon pack bindings Wirasm.archon-sdlc-pack \
   --repo github.com/acme/widgets \
   --only intake,build-queue,build-after-intake,build-after-answer,build-pick,build-pick-after-build,merge-queue,merge-after-build,merge-after-checks,merge-after-answer,build-after-merge-return,merge-pick,discoveries
 ```
@@ -450,11 +495,11 @@ number to what this one has, in `~/.archon/config.yaml`:
 ```yaml
 concurrency:
   resources:
-    "sdlc:github.com/acme/widgets:build": 3
-    "sdlc:github.com/acme/widgets:intake": 5
+    "Wirasm.archon-sdlc-pack:github.com/acme/widgets:build": 3
+    "Wirasm.archon-sdlc-pack:github.com/acme/widgets:intake": 5
 ```
 
-The resource name is `sdlc:<host>/<owner>/<name>:<resource>`, with the repository the
+The resource name is `Wirasm.archon-sdlc-pack:<host>/<owner>/<name>:<resource>`, with the repository the
 bindings were written for. What to look at when choosing the build number:
 
 - **Provider rate limits.** Every build run holds several agent sessions. A run that hits
