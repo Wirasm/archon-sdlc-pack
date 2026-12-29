@@ -1,20 +1,30 @@
 # SDLC pack
 
 This is the queue-based `sdlc` pack as it shipped in Archon 0.21, adapted to run as an
-installed pack. It is not maintained after this version: no fixes, no new features. A
-later Archon release may break it, so [pin Archon to 0.21](#pin-archon-to-021) or
-[fork the pack](#fork-it) and maintain your own copy.
+installed pack and to work with Archon 0.22, which no longer bundles it. It is not
+maintained after this version: no fixes, no new features. A later Archon release may break
+it, so [pin Archon to 0.22](#pin-archon-to-022) or [fork the pack](#fork-it) and maintain
+your own copy.
 
 The maintained factory is
 [archon-software-factory](https://github.com/dynamous-community/archon-software-factory).
 
 ## Install
 
-The pack needs Archon 0.21.0 or later.
+| Archon | Version of this pack |
+|---|---|
+| 0.22 | `v0.22.0` |
+| 0.21 | `v0.21.0`, with the README of that tag |
+
+Each version works on its own Archon release only: 0.22 renamed a forge operation the pack
+uses.
 
 ```bash
-archon plugin add Wirasm/archon-sdlc-pack@v0.21.0
+archon plugin add Wirasm/archon-sdlc-pack@v0.22.0
 ```
+
+The links to Archon's documentation go to its 0.21 pages, the last ones that describe this
+pack. For a command that has changed since, `archon <command> --help` is right.
 
 Installed, the pack has another name than the copy bundled in Archon. Everything below
 uses the installed names:
@@ -29,17 +39,16 @@ uses the installed names:
 | Policy files | `.archon/sdlc/policy/` | the same |
 | Work items and other state | `work/<number>` | the same |
 
-On Archon 0.21 a bare name such as `archon-intake` runs the bundled copy, so always use
-the qualified name.
+Archon 0.22 has no bundled copy, so a bare name such as `archon-intake` finds nothing: always
+use the qualified name.
 
-### Pin Archon to 0.21
+### Pin Archon to 0.22
 
 Archon does not update itself. With Homebrew, `brew pin coleam00/archon/archon` keeps
 `brew upgrade` from moving it. With the quick installer, do not run a bare
-`archon update`, which goes to the latest release; `archon update --ref v0.21.1` goes to
-the last 0.21 release, and a first install takes `VERSION=v0.21.1` in front of the
-installer's `bash`. Do not stay on 0.21.0: 0.21.1 fixes a security problem of servers with
-web login.
+`archon update`, which goes to the latest release; `archon update --ref v0.22.0` goes to that
+release, and a first install takes `VERSION=v0.22.0` in front of the installer's `bash`. Take
+the newest 0.22 release there is.
 
 ### Move from the copy bundled in Archon 0.21
 
@@ -47,6 +56,10 @@ web login.
 workflow names but share the work items, and Archon admits one run per item only within
 one workflow name. With both registered, every issue gets two triage runs, two build runs
 and two merge runs.
+
+Do steps 1 to 3 on 0.21, then
+[update Archon](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/getting-started/updating.md)
+to 0.22 and go on with step 4.
 
 1. Answer the open questions the bundled pack asked (`archon workflow attention`). An
    answer given after the move starts nothing, because the new bindings follow only the
@@ -75,23 +88,29 @@ you missed a question in step 1, add the `archon-triage` label to its issue, or 
 merge question start the merge stage on its item:
 `archon trigger fire --binding <the new merge-queue binding file> --item issue-<number>`.
 
-### Move from v0.18.0 of this repository
+### Move from an earlier version of this repository
 
-1. Update Archon to 0.21 and do what its upgrade pages for the versions in between ask:
+1. Update Archon to 0.22 and do what its upgrade pages for the versions in between ask:
    [0.19](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/upgrading/0-19.md),
-   [0.20](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/upgrading/0-20.md) and
-   [0.21](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/upgrading/0-21.md).
+   [0.20](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/upgrading/0-20.md),
+   [0.21](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/upgrading/0-21.md)
+   and [0.22](https://github.com/coleam00/Archon/blob/v0.22.0/packages/docs-web/src/content/docs/upgrading/0-22.md).
    They cover the binding files, which changed format in 0.19, and the event bindings,
    which moved in 0.21.
 2. Update the pack:
 
    ```bash
-   archon plugin update Wirasm/archon-sdlc-pack@v0.21.0
+   archon plugin update Wirasm/archon-sdlc-pack@v0.22.0
    ```
 
+Do both before the next run: v0.21.0 is refused on Archon 0.22, and this version on 0.21.
 Nothing has to be removed or renamed: the names, the settings and the bindings are the
-same as in v0.18.0. Bindings that `archon trigger check` accepts on Archon 0.21 start this
-version from the next run on.
+same as in v0.18.0 and v0.21.0. Bindings that `archon trigger check` accepts on Archon 0.22
+start this version from the next run on.
+
+What changed since v0.21.0: a run edits a pull request's description only at the commit it
+describes, and a cancelled CI run on the base branch no longer stops every merge. Archon 0.22
+itself reads the pack's settings from the base branch, not from the branch a run works on.
 
 What changed since v0.18.0: a review comment lists its discoveries itself and is refused
 when it names a path on your machine, and the merge backstop no longer starts a second
@@ -189,7 +208,7 @@ The list must show a forge plugin for the repository's host. If it does not, ins
 one. For github.com:
 
 ```bash
-archon plugin add coleam00/Archon/plugins/forge-github@v0.21.1   # your Archon's version
+archon plugin add coleam00/Archon/plugins/forge-github@v0.22.0   # your Archon's version
 ```
 
 **Ask the user** which forge account the pack acts as. On GitHub the credential is
@@ -268,8 +287,9 @@ survive.
 
 ### 6. Choose the pack settings
 
-A project sets the pack's settings in `.archon/packs/Wirasm.archon-sdlc-pack.yaml`, under `settings:`,
-committed so isolated runs see it:
+A project sets the pack's settings in `.archon/packs/Wirasm.archon-sdlc-pack.yaml`, under `settings:`. Runs
+read the file from the base branch, so land it there; a pull request that edits it is
+judged by the base branch's values until it merges:
 
 ```yaml
 settings:
@@ -315,9 +335,9 @@ Check: `archon validate workflows` reports a setting the pack does not declare, 
 value it does not allow, naming the file and the key. [`.pack/pack.yaml`](.pack/pack.yaml)
 lists every setting under `inputs:` with its values.
 
-A run reads the settings file from its own checkout. A run in a worktree is cut from the
-remote's default branch, so the file has to be on that branch on the remote, not only
-committed locally.
+A run in a worktree reads the settings file from the base branch on the remote, with the
+project checkout's uncommitted files on top, so a file only committed locally does not
+count. Only a run in place reads the file as its own checkout has it.
 
 ### 7. Adjust policy (optional)
 
@@ -535,7 +555,8 @@ With `--apply` (and no `--only`), one command also registers the pack's run-ende
 asks-settled and fire-only files and its event bindings, removes those the pack dropped, and
 reschedules or unschedules its installed timers; `--schedule` also installs the timers it added, and
 `--dry-run` prints the plan without changing anything. Run it again after every pack
-update: it keeps the label and labellers you set, and any file you edited. See
+update: it keeps the label and labellers you set and any file you edited, and a binding you
+turned off stays off. See
 [Apply a pack's bindings](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/cli.md#apply-a-packs-bindings).
 
 Registering a file starts runs, so ask first:
@@ -570,7 +591,8 @@ Registering a file starts runs, so ask first:
   [What a delivery starts](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/guides/workflow-triggers.md#what-a-delivery-starts).
 - **A run-ended or asks-settled binding** is a whole file: `archon trigger add <file>`
   (or `pack bindings --apply`) registers it, `archon trigger remove <binding-id>` turns
-  it off, and `archon trigger check` lists the registered ones with any problem.
+  it off, also for later applies, and `archon trigger check` lists the registered ones with
+  any problem.
 
 **Something has to continue a run after it is answered.** A run that paused for an
 answer continues only when a continuation host picks it up. A running `archon serve`

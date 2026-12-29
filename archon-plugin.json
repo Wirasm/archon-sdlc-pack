@@ -5,7 +5,7 @@
   "owner": "Wirasm",
   "description": "The queue-based SDLC pack as it shipped in Archon 0.21, no longer maintained: issues in, merged pull requests out",
   "compatibility": {
-    "archon": ">=0.21.0"
+    "archon": ">=0.22.0"
   },
   "entrypoints": {
     "archon-build-pick": "build-pick/archon-build-pick.yaml",
