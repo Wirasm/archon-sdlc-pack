@@ -36,8 +36,10 @@ the qualified name.
 
 Archon does not update itself. With Homebrew, `brew pin coleam00/archon/archon` keeps
 `brew upgrade` from moving it. With the quick installer, do not run a bare
-`archon update`, which goes to the latest release; `archon update --ref v0.21.0` goes to
-this one, and a first install takes `VERSION=v0.21.0` in front of the installer's `bash`.
+`archon update`, which goes to the latest release; `archon update --ref v0.21.1` goes to
+the last 0.21 release, and a first install takes `VERSION=v0.21.1` in front of the
+installer's `bash`. Do not stay on 0.21.0: 0.21.1 fixes a security problem of servers with
+web login.
 
 ### Move from the copy bundled in Archon 0.21
 
@@ -187,7 +189,7 @@ The list must show a forge plugin for the repository's host. If it does not, ins
 one. For github.com:
 
 ```bash
-archon plugin add coleam00/Archon/plugins/forge-github@v0.21.0   # your Archon's version
+archon plugin add coleam00/Archon/plugins/forge-github@v0.21.1   # your Archon's version
 ```
 
 **Ask the user** which forge account the pack acts as. On GitHub the credential is
