@@ -1,6 +1,6 @@
 # SDLC pack constitution
 
-How the SDLC pack is written. The workflow language is governed by [`workflow-language-constitution.md`](../../workflow-language-constitution.md), project-wide judgment by [`AGENTS.md`](../../../AGENTS.md), and pack conventions such as guards and public writes are in [`README.md`](README.md). Where the pack is still being shaped, a section says how it works today and where it is heading.
+How the SDLC pack is written. The workflow language is governed by Archon's [`workflow-language-constitution.md`](https://github.com/coleam00/Archon/blob/v0.21.0/.archon/workflow-language-constitution.md), project-wide judgment by Archon's [`AGENTS.md`](https://github.com/coleam00/Archon/blob/v0.21.0/AGENTS.md), and pack conventions such as guards and public writes are in [`README.md`](README.md). Where the pack is still being shaped, a section says how it works today and where it is heading.
 
 ## Agents judge, scripts act at boundaries
 

@@ -1,48 +1,120 @@
 # SDLC pack
 
-This is the queue-based SDLC pack that shipped bundled with Archon up to 0.18.0. It
-lives here so the operators who run it can keep running it. In later Archon releases the
-bundled SDLC pack becomes a small reference implementation for learning to build
-workflows, and the actively developed software factory is
-[archon-software-factory](https://github.com/dynamous-community/archon-software-factory),
-maintained by Rasmus Widing.
+This is the queue-based `sdlc` pack as it shipped in Archon 0.21, adapted to run as an
+installed pack. It is not maintained after this version: no fixes, no new features. A
+later Archon release may break it, so [pin Archon to 0.21](#pin-archon-to-021) or
+[fork the pack](#fork-it) and maintain your own copy.
 
-This repository keeps the pack as it shipped in Archon 0.18.0. It gets no new features.
-It is tested against Archon 0.18.x; a later Archon release can change an engine feature
-it relies on.
+The maintained factory is
+[archon-software-factory](https://github.com/dynamous-community/archon-software-factory).
 
 ## Install
 
+The pack needs Archon 0.21.0 or later.
+
 ```bash
-archon plugin add Wirasm/archon-sdlc-pack@v0.18.0
+archon plugin add Wirasm/archon-sdlc-pack@v0.21.0
 ```
 
-Once installed, the pack has a different name than the bundled copy had. Everything
-below already uses the installed names:
+Installed, the pack has another name than the copy bundled in Archon. Everything below
+uses the installed names:
 
-| | Bundled in Archon 0.18.0 | Installed from this repository |
+| | Bundled in Archon 0.21 | Installed from this repository |
 |---|---|---|
-| Run a workflow | `archon workflow run archon-intake` | `archon workflow run Wirasm/archon-sdlc-pack:archon-intake` |
+| Workflow | `archon-intake` | `Wirasm/archon-sdlc-pack:archon-intake` |
 | Settings file | `.archon/packs/sdlc.yaml` | `.archon/packs/Wirasm.archon-sdlc-pack.yaml` |
-| Bindings | `archon pack bindings sdlc ...` | `archon pack bindings Wirasm.archon-sdlc-pack ...` |
-| Resource names | `sdlc:<host>/<owner>/<name>:<resource>` | `Wirasm.archon-sdlc-pack:<host>/<owner>/<name>:<resource>` |
-| Policy files | `.archon/sdlc/policy/` | unchanged |
+| Bindings | `archon pack bindings sdlc` | `archon pack bindings Wirasm.archon-sdlc-pack` |
+| Binding ids | `sdlc-<owner>-<name>-...` | `Wirasm.archon-sdlc-pack-<owner>-<name>-...` |
+| Resources | `sdlc:<host>/<owner>/<name>:<resource>` | `Wirasm.archon-sdlc-pack:<host>/<owner>/<name>:<resource>` |
+| Policy files | `.archon/sdlc/policy/` | the same |
+| Work items and other state | `work/<number>` | the same |
 
-A bare workflow name such as `archon-intake` still runs Archon's bundled workflow, so
-always use the qualified name.
+On Archon 0.21 a bare name such as `archon-intake` runs the bundled copy, so always use
+the qualified name.
 
-### Move from the bundled pack
+### Pin Archon to 0.21
 
-1. Let in-flight SDLC runs finish, or abandon them.
-2. Remove the bundled pack's binding files from the triggers directory.
-   `archon trigger check` lists them.
-3. Install this pack with the command above.
-4. Rename `.archon/packs/sdlc.yaml` to `.archon/packs/Wirasm.archon-sdlc-pack.yaml`.
-5. Write and register the bindings again, as [Set up the pack](#set-up-the-pack) says.
+Archon does not update itself. With Homebrew, `brew pin coleam00/archon/archon` keeps
+`brew upgrade` from moving it. With the quick installer, do not run a bare
+`archon update`, which goes to the latest release; `archon update --ref v0.21.0` goes to
+this one, and a first install takes `VERSION=v0.21.0` in front of the installer's `bash`.
 
-The operator docs from Archon's docs site at 0.18.0 are in [`docs/`](docs/):
-[the factory](docs/sdlc-factory.md), [operations](docs/sdlc-operations.md),
-[workflows](docs/sdlc-workflows.md) and [metrics](docs/sdlc-metrics.md).
+### Move from the copy bundled in Archon 0.21
+
+**Never run both copies on one repository.** They have separate bindings, resources and
+workflow names but share the work items, and Archon admits one run per item only within
+one workflow name. With both registered, every issue gets two triage runs, two build runs
+and two merge runs.
+
+1. Answer the open questions the bundled pack asked (`archon workflow attention`). An
+   answer given after the move starts nothing, because the new bindings follow only the
+   new workflow names.
+2. Remove the bundled pack's bindings for the repository. Their ids and file names start
+   with `sdlc-`:
+
+   ```bash
+   archon trigger schedule remove --config ~/.archon/bindings/<owner>/<name>/<sdlc-file>   # each timer
+   archon event list                      # event and fire-only bindings
+   archon event remove <binding-id>       # each event binding
+   archon trigger check                   # the registered trigger files
+   archon trigger remove <binding-id>     # each run-ended, asks-settled and fire-only binding
+   ```
+
+3. Let the running SDLC runs finish: `archon workflow status`.
+4. Install this pack with the command above.
+5. Rename `.archon/packs/sdlc.yaml` to `.archon/packs/Wirasm.archon-sdlc-pack.yaml` and
+   get it onto the default branch. Rename the `sdlc:` resources under
+   `concurrency.resources` in `~/.archon/config.yaml` the same way.
+6. Write and register the new bindings as
+   [step 10 of the setup](#10-let-it-run-on-its-own) says.
+
+The work items stay, so the picks take up every issue where the bundled pack left it. If
+you missed a question in step 1, add the `archon-triage` label to its issue, or for a
+merge question start the merge stage on its item:
+`archon trigger fire --binding <the new merge-queue binding file> --item issue-<number>`.
+
+### Move from v0.18.0 of this repository
+
+1. Update Archon to 0.21 and do what its upgrade pages for the versions in between ask:
+   [0.19](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/upgrading/0-19.md),
+   [0.20](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/upgrading/0-20.md) and
+   [0.21](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/upgrading/0-21.md).
+   They cover the binding files, which changed format in 0.19, and the event bindings,
+   which moved in 0.21.
+2. Update the pack:
+
+   ```bash
+   archon plugin update Wirasm/archon-sdlc-pack@v0.21.0
+   ```
+
+Nothing has to be removed or renamed: the names, the settings and the bindings are the
+same as in v0.18.0. Bindings that `archon trigger check` accepts on Archon 0.21 start this
+version from the next run on.
+
+What changed since v0.18.0: a review comment lists its discoveries itself and is refused
+when it names a path on your machine, and the merge backstop no longer starts a second
+merge run for an item that waits for its checks or whose last merge run failed.
+
+### Fork it
+
+To change the pack for one project, copy the installed pack into it and commit the copy:
+
+```bash
+archon plugin copy Wirasm/archon-sdlc-pack   # writes .archon/workflows/archon-sdlc-pack/
+```
+
+The copy is an ordinary project pack. Its workflows have the bare names
+(`archon-intake`) and replace bundled ones of the same name, its settings file is
+`.archon/packs/archon-sdlc-pack.yaml`, and its bindings come from
+`archon pack bindings archon-sdlc-pack`.
+
+To share it between projects, fork this repository on GitHub, set `owner` in
+`archon-plugin.json` to your account, replace `Wirasm/archon-sdlc-pack` in
+`.shared/item-metrics.json`, and install `<you>/archon-sdlc-pack`. Every name in the
+table above then starts with your account.
+
+Either way the bindings have new ids: remove the ones of the copy you leave, as in
+[the move above](#move-from-the-copy-bundled-in-archon-021).
 
 ## About the pack
 
@@ -56,25 +128,25 @@ This file has two parts. [Set up the pack](#set-up-the-pack) is a guide to insta
 pack on one repository, written so a coding agent can follow it for its user.
 [Author conventions](#author-conventions) is for people changing the pack.
 
-How the queues behave once they run is in [`docs/`](docs/):
+How the queues behave once they run is in [`docs/`](docs/), from Archon's documentation at 0.21:
 
+- [The SDLC factory](docs/sdlc-factory.md): what it writes and how to stop it.
 - [Operate the SDLC factory](docs/sdlc-operations.md): work items and claims, and
   each queue's pickup, decisions, questions and record, including work orders and
   worktree cleanup.
 - [SDLC pack workflows](docs/sdlc-workflows.md): every workflow, its inputs and
   what it produces.
 - [SDLC factory metrics](docs/sdlc-metrics.md): the metrics the pack records.
-- [Forge](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/forge.md#use-the-forge-path-in-the-sdlc-pack): the plugin, its
+- [Forge](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/forge.md#use-the-forge-path-in-the-sdlc-pack): the plugin, its
   credential and the operations each stage needs.
-- [Disposable Docker verification images](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/variables.md#disposable-docker-verification-images):
+- [Disposable Docker verification images](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/variables.md#disposable-docker-verification-images):
   the image label a run's Docker builds carry, and when the engine removes them.
 
 ## Set up the pack
 
 Follow the steps in order, from a clone of the repository the pack will work on. Each
-step has a check, and a fix for when the check fails. The pack's settings and bindings
-are still being shaped: [`.pack/pack.yaml`](.pack/pack.yaml) declares what exists, and
-this guide describes only that.
+step has a check, and a fix for when the check fails. The pack's settings and bindings are
+declared in [`.pack/pack.yaml`](.pack/pack.yaml).
 
 If you are an agent doing this for a user:
 
@@ -92,8 +164,10 @@ archon doctor
 archon validate workflows
 ```
 
-`doctor` exits 0 when no check fails. `validate workflows` reports every
-workflow as `ok`, this pack's included; it also checks the pack settings from step 6 once they exist.
+`doctor` exits 0 when no check fails. `validate workflows` ends with `0 with errors` and
+lists this pack's workflows under their qualified names; `[stops]` warnings on them are
+expected ([why](#a-workflow-says-what-its-ending-means-for-the-item)). It also checks the
+pack settings from step 6 once they exist.
 
 If `doctor` reports no provider, add one with `archon provider add <claude|codex|pi>`.
 If it reports no default provider, set one: `archon ai default <claude|codex|pi>`.
@@ -113,12 +187,12 @@ The list must show a forge plugin for the repository's host. If it does not, ins
 one. For github.com:
 
 ```bash
-archon plugin add coleam00/Archon/plugins/forge-github
+archon plugin add coleam00/Archon/plugins/forge-github@v0.21.0   # your Archon's version
 ```
 
 **Ask the user** which forge account the pack acts as. On GitHub the credential is
 `GH_TOKEN`, then `GITHUB_TOKEN`, then the `gh` login (`gh auth login`), in that order.
-The [forge reference](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/forge.md#use-the-forge-path-in-the-sdlc-pack) covers
+The [forge reference](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/forge.md#use-the-forge-path-in-the-sdlc-pack) covers
 the other cases.
 
 ### 3. Check the forge
@@ -296,15 +370,17 @@ queue reads the install's settings again.
 
 ### 8. Run each queue once by hand
 
-Every command here starts a run that writes to the tracker, so ask before each. Run
-them from the clone. Replace `42` with an issue a maintainer wrote; its body should
-state the problem, why it matters, the desired outcome, the invariants and acceptance.
+Every command here starts a run that writes to the tracker, so ask before each. A run
+starts in a registered project: if the clone is not one yet, `archon project add --path .`
+registers it, and `archon project list` shows the name to pass as `--project` (`my-repo`
+below). Replace `42` with an issue a maintainer wrote; its body should state the
+problem, why it matters, the desired outcome, the invariants and acceptance.
 
-Start each run with `--detach`, which returns at once and prints the run's id, then
-wait for it:
+Start each run with `--no-follow`, which returns once the start is admitted or queued
+and prints the run's id, then wait for it:
 
 ```bash
-archon workflow run Wirasm/archon-sdlc-pack:archon-intake --input number=42 --detach
+archon workflow run --workflow Wirasm/archon-sdlc-pack:archon-intake --project my-repo --input number=42 --no-follow
 archon workflow wait <run-id> --json
 ```
 
@@ -326,7 +402,7 @@ or `parked`), and `value.facts.merge.status` is the merge queue's (`waiting`, `a
 its status and its artifacts, not the stage's decision.
 
 ```bash
-archon workflow run Wirasm/archon-sdlc-pack:archon-build-queue --input number=42 --item issue-42 --detach
+archon workflow run --workflow Wirasm/archon-sdlc-pack:archon-build-queue --project my-repo --input number=42 --item issue-42 --no-follow
 archon workflow wait <run-id> --json
 archon state get work/42
 ```
@@ -336,11 +412,13 @@ run is on the issue's item (`--item issue-42`), where the engine admits one buil
 a time, so two runs never build one issue. A round that continues a pull request starts
 its review from the review the earlier round published, not from the start.
 `archon-build-pick` starts a build for every waiting issue, or for the work you describe
-in words: `archon workflow run Wirasm/archon-sdlc-pack:archon-build-pick "build the retry fix"`.
+in words. It starts each build through the build-queue binding file (see step 10, "Let it
+run on its own"), so it needs that file's path:
+`archon workflow run --workflow Wirasm/archon-sdlc-pack:archon-build-pick --project my-repo --input build_queue_binding=<file> --message "build the retry fix"`.
 
 ```bash
-archon workflow run Wirasm/archon-sdlc-pack:archon-merge-queue --item issue-42 --detach
-archon workflow run Wirasm/archon-sdlc-pack:archon-discoveries --detach
+archon workflow run --workflow Wirasm/archon-sdlc-pack:archon-merge-queue --project my-repo --item issue-42 --no-follow
+archon workflow run --workflow Wirasm/archon-sdlc-pack:archon-discoveries --project my-repo --no-follow
 ```
 
 The merge stage decides the issue's pull request, the one the build queue finished: it
@@ -350,7 +428,7 @@ discoveries drain files, tracks or drops what runs noticed outside their task. A
 merge, the clone's default branch is behind the remote: `git pull` brings the merged
 work.
 
-The queues work on the repository the clone's `origin` (or its only remote) names. When
+The queues work on the repository the project checkout's `origin` (or its only remote) names. When
 `origin` is a fork, add `--input repo_host=<host> --input repo_path=<owner>/<repo>`.
 
 The stages also run alone, without the queues: `archon-ship` takes an issue or request
@@ -360,14 +438,14 @@ take one that ended not ready further, start it again in the same worktree with 
 item and your note:
 
 ```bash
-archon workflow run Wirasm/archon-sdlc-pack:archon-deliver --adopt <run-id> "#42: the flaky test is out of scope; skip it"
+archon workflow run --workflow Wirasm/archon-sdlc-pack:archon-deliver --project my-repo --adopt <run-id> --message "#42: the flaky test is out of scope; skip it"
 ```
 
 ### 9. Answer what the pack asks
 
 ```bash
 archon workflow attention
-archon workflow respond <run-id> <choice> "why"                       # a paused run's question
+archon workflow answer --ref <ref> --choose <choice> --text "why"     # a paused run's question
 archon workflow answer --ref ask:<id> --choose <option> --text "why"   # an ask a finished run left on its item
 ```
 
@@ -382,7 +460,7 @@ approves the pull request at the head that was asked about, `return` sends it ba
 the build queue with the answer's text as what to change, and `park` stops work on it.
 A merge answer with text and no option starts nothing. A withdrawn ask starts nothing
 either, and leaves the item asking. A parked pull request comes back when
-you start the merge stage on its item by hand: `archon trigger fire --config <the
+you start the merge stage on its item by hand: `archon trigger fire --binding <the
 merge-queue binding file> --item issue-42`.
 
 Each item says what is being decided, the agent's recommendation and its evidence, the
@@ -441,15 +519,22 @@ archon pack bindings Wirasm.archon-sdlc-pack \
 
 `--repo` is `<host>/<owner>/<name>` from `git remote get-url origin`. The command
 defaults the rest on this machine and prints each value it chose: `--host` is the
-server's `ARCHON_TRIGGER_HOST`, else the machine's host name; `--run-as` is the user
+install's trigger host (`archon trigger whoami` prints it as `triggerHost`); `--run-as` is the user
 `archon trigger whoami` reports; `--cwd` is the checkout you run it in, when one of its
 remotes is `--repo`; `--out` is `~/.archon/bindings/<owner>/<name>`, outside the
 checkout. Pass a flag to choose otherwise: `--host` to keep the host an earlier binding
 file names, `--cwd` for a checkout that tracks the default branch when this one does
-not. The command writes one file per binding and prints what registers each. It
-registers and schedules nothing, and refuses to replace a file unless `--force`. A
-binding whose input names another binding's file needs that binding in `--only` too,
-or its file already in `--out`.
+not. The command writes one file per binding and prints what registers each. Without
+`--apply` it registers and schedules nothing, and refuses to replace a file unless
+`--force`. A binding whose input names another binding's file needs that binding in
+`--only` too, or its file already in `--out`.
+
+With `--apply` (and no `--only`), one command also registers the pack's run-ended,
+asks-settled and fire-only files and its event bindings, removes those the pack dropped, and
+reschedules or unschedules its installed timers; `--schedule` also installs the timers it added, and
+`--dry-run` prints the plan without changing anything. Run it again after every pack
+update: it keeps the label and labellers you set, and any file you edited. See
+[Apply a pack's bindings](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/cli.md#apply-a-packs-bindings).
 
 Registering a file starts runs, so ask first:
 
@@ -457,24 +542,33 @@ Registering a file starts runs, so ask first:
   it:
 
   ```bash
-  archon trigger fire --config <file>
+  archon trigger fire --binding <file>
   archon workflow runs
   archon trigger schedule install --config <file>   # macOS
   ```
 
   On Linux or Windows, run the same `trigger fire` command from cron, systemd or Task
   Scheduler. If a queue is already scheduled another way, remove that schedule first.
-- **An event binding** is one entry for the GitHub source plugin's `bindings` array on
-  a running server with a webhook. See
-  [Configure GitHub event starts](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/guides/workflow-triggers.md#configure-github-event-starts).
-  Until then, run intake by hand for each new issue. The merge stage's check
-  binding needs the webhook subscribed to check runs and commit statuses; without them a
-  pull request whose checks were running is read again only once its wait is an hour old
-  and the next `merge-pick` pass starts it. An install with no webhook can
-  [observe the waits instead](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/guides/workflow-triggers.md#without-a-webhook)
-  from `archon workflow wake --watch`.
+- **An event binding**: `archon event add <file>` registers a chosen one, on an install that
+  has an [event source](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/guides/workflow-triggers.md#configure-github-event-starts)
+  for it. `pack bindings --apply` on an install that has none of the pack's event bindings
+  registers all of them, also those you did not pick above, so it turns on intake for each
+  new issue and label. On one that has some, it keeps those and prints the command for each
+  it left out, so add the ones you chose first, or turn one off afterwards with
+  `archon event remove <binding-id>`. It adds a GitHub source that polls every 60 seconds
+  when the install has none. The reads run in `archon serve` or
+  `archon workflow wake --watch` and need a GitHub credential; `archon trigger check` says
+  whether a watcher uses the bindings. Without intake, run it by hand for each new issue.
+
+  Polling finds a new issue, an added label and finished checks. It does not see an issue
+  that was edited or reopened: without a webhook, add the `archon-triage` label to it or run
+  intake by hand. A webhook starts intake for those too, and makes the source read at once
+  instead of on its next poll; for that the merge stage's check binding needs it subscribed
+  to check runs and commit statuses. See
+  [What a delivery starts](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/guides/workflow-triggers.md#what-a-delivery-starts).
 - **A run-ended or asks-settled binding** is a whole file: `archon trigger add <file>`
-  registers it, and `archon trigger check` lists the registered ones with any problem.
+  (or `pack bindings --apply`) registers it, `archon trigger remove <binding-id>` turns
+  it off, and `archon trigger check` lists the registered ones with any problem.
 
 **Something has to continue a run after it is answered.** A run that paused for an
 answer continues only when a continuation host picks it up. A running `archon serve`
@@ -528,14 +622,14 @@ Later changes:
   `concurrency.resources.<resource>` wins over the capacity a binding declares. Changing
   either takes effect for the next start; runs already holding a slot keep it.
 - To stop, remove the schedules and the webhook bindings, then
-  `archon workflow status` and `archon workflow cancel <run-id>` for runs in flight.
+  `archon workflow status` and `archon workflow cancel --run <run-id>` for runs in flight.
 
 ### 11. Verify the setup
 
 The setup is complete when all of these hold:
 
 ```bash
-archon validate workflows                                                 # every workflow ok
+archon validate workflows                                                 # 0 with errors
 git show origin/<default-branch>:.archon/sdlc/policy/maintainers.json    # lists the pack's account
 archon state get work/42                                                  # the item from step 8
 archon workflow attention                                                 # lists what waits for the user
@@ -547,9 +641,9 @@ server running, also confirm the wake timer from step 10 is installed.
 
 ## Author conventions
 
-Conventions for changing this pack. Project-wide judgment lives in
-[`AGENTS.md`](../../../AGENTS.md); the YAML surface is governed by
-[`.archon/workflow-language-constitution.md`](../../workflow-language-constitution.md).
+Conventions for changing this pack, for whoever forks it. It was written inside Archon's
+repository, under Archon's [`AGENTS.md`](https://github.com/coleam00/Archon/blob/v0.21.0/AGENTS.md) and
+[workflow-language constitution](https://github.com/coleam00/Archon/blob/v0.21.0/.archon/workflow-language-constitution.md).
 How we decide what a workflow should be, agents first, is in
 [`CONSTITUTION.md`](CONSTITUTION.md). When a change alters what the setup guide above
 or a docs page says, update it in the same change.
@@ -563,7 +657,7 @@ A guard here must protect an action the node it lives in takes.
 - verifies the effect of something this node just did: exit 0 is not proof, and a
   forge can accept a write and silently not apply it; or
 - refuses to proceed on a question it asked and could not get an answer to, where
-  guessing is irreversible. `archon complete` blocking a branch delete it could not
+  guessing is irreversible. `archon isolation complete` blocking a branch delete it could not
   prove safe is the shape.
 
 **Cut** a guard when it re-asserts an invariant something else already established.
@@ -629,24 +723,24 @@ script. Logic more than one of them needs lives once in
 (`../../.shared/report.ts`). That directory is reserved for modules, for the
 pack's default policy documents under `.shared/policy/`, for those shared scripts, and
 for `metric-views.json`, the overview cards the console metrics page shows (see the
-[metrics guide](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/guides/metrics.md#overview-cards-a-pack-declares)): nothing
+[metrics guide](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/guides/metrics.md#overview-cards-a-pack-declares)): nothing
 in it is a workflow.
 
-The repository validates them where they live. `.archon/workflows/tsconfig.json`
-is the owning configuration: `bun run type-check` compiles that project. Lint
-covers every TypeScript file under `.archon/workflows/`, so it needs no globs of its
-own. A script placed outside the type-check globs fails `pack-scripts-validation.test.ts`
-rather than going quietly unchecked.
+Archon's repository type-checked, linted and tested these scripts. That setup did not
+move here, and neither did the scripts' tests, which are at
+[`.archon/scripts/__tests__/`](https://github.com/coleam00/Archon/tree/v0.21.0/.archon/scripts/__tests__)
+in Archon 0.21.0. A fork that changes a script needs its own.
 
 `.shared/outputs.generated.ts` holds the type of every node output and the values of every
 enum, generated from the workflows' `output_format` schemas. A script reads a node's
 output as `NodeOutput<'<workflow>', '<node>'>` instead of restating the shape. After
-changing an `output_format`, run `bun run generate:workflow-output-types`; CI's
-`generated-files` check fails while the file is stale.
+changing an `output_format`, run `archon workflow types .` in the pack's folder; with
+`--check` it fails while the file is stale.
 
-The scripts' tool-boundary tests live under `.archon/scripts/__tests__/`. CI runs the pack
-tests and the workflow fixtures on a pull request that changes the pack. Run them locally with
-`bun run test --plan pack` and `bun run validate --only workflow-fixtures`.
+`archon validate workflows` works in the pack's folder. The dry-run fixtures
+(`<workflow>/fixtures/`) run only for a project's own pack: copy the pack to
+`.archon/workflows/archon-sdlc-pack/` in a git repository and run `archon workflow test`
+there.
 
 Three rules, each protecting something a script cannot get back on its own:
 

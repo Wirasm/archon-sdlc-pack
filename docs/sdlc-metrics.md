@@ -9,22 +9,22 @@ sidebar:
   order: 15
 ---
 
-The SDLC pack records what its factory produced as [metrics](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/guides/metrics.md), for `archon metrics` and the console's Metrics page to aggregate. This page says what each metric counts. The [metrics guide](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/guides/metrics.md) says how records are counted, how `--compare` and `--by-model` split them, and how cost is reported.
+The SDLC pack records what its factory produced as [metrics](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/guides/metrics.md), for `archon metrics` and the console's Metrics page to aggregate. This page says what each metric counts. The [metrics guide](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/guides/metrics.md) says how records are counted, how `--compare` and `--by-model` split them, and how cost is reported.
 
 Two workflows record them. Neither holds state; each reads its pull requests again on every run, and a re-run replaces the earlier records.
 
 `archon-metrics-prs` records one window per run: the pull requests opened, merged or closed and the issues built or merged in the last seven days, or since `--input since=<date or Nd>`. The engine keeps the latest record per metric and subject, so the records of older pull requests and issues stand. A node's output is capped at 64 MiB, which every record of a long history exceeds. To record an install's history for the first time, run one slice at a time, about three days each on an install that built many issues a day, and use a shorter slice if a run fails on the output cap:
 
 ```bash
-archon workflow run Wirasm/archon-sdlc-pack:archon-metrics-prs --input since=2026-01-01 --input until=2026-01-04
+archon workflow run --workflow Wirasm/archon-sdlc-pack:archon-metrics-prs --project my-app --input since=2026-01-01 --input until=2026-01-04
 ```
 
 ```bash
-archon workflow run Wirasm/archon-sdlc-pack:archon-metrics-prs
-archon workflow run Wirasm/archon-sdlc-pack:archon-metrics-test-value --input since=7d
+archon workflow run --workflow Wirasm/archon-sdlc-pack:archon-metrics-prs --project my-app
+archon workflow run --workflow Wirasm/archon-sdlc-pack:archon-metrics-test-value --project my-app --input since=7d
 ```
 
-The pack installs no binding. The `metrics-prs` and `metrics-test-value` bindings that [`archon pack bindings Wirasm.archon-sdlc-pack`](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/cli.md#pack-bindings) writes refresh the records on a schedule, with `overlap: skip`; the test-value binding judges the last day's merges.
+The pack installs no binding. The `metrics-prs` and `metrics-test-value` bindings that [`archon pack bindings Wirasm.archon-sdlc-pack`](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/cli.md#pack-bindings) writes refresh the records on a schedule, with `overlap: skip`; the test-value binding judges the last day's merges.
 
 ## Which pull requests count
 
@@ -53,7 +53,7 @@ A merged pull request's facts never change, so a run keeps them as a state docum
 
 A pull request still open counts as opened and has no merge rate yet. Abandoned means closed without merging, whoever closed it. Every pull request records 0 or 1 for abandoned, so a reopened pull request replaces its earlier 1; the abandoned value counts abandoned pull requests, and its `n` counts every pull request measured.
 
-Cost per merged pull request is the cost `archon metrics sdlc.prs_opened` reports (`cost.usd` with `--json`), divided by the `sdlc.prs_merged` value over the same window. It covers the build-queue runs that built a pull request; queue runs that built none are not attributed to any. The console's Cost per PR card shows this figure. It is a floor, as [every metric cost is](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/guides/metrics.md#intervals-and-spend).
+Cost per merged pull request is the cost `archon metrics sdlc.prs_opened` reports (`cost.usd` with `--json`), divided by the `sdlc.prs_merged` value over the same window. It covers the build-queue runs that built a pull request; queue runs that built none are not attributed to any. The console's Cost per PR card shows this figure. It is a floor, as [every metric cost is](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/guides/metrics.md#intervals-and-spend).
 
 ## Issues, by route
 
@@ -69,7 +69,7 @@ A pull request is the factory's product; a closed issue is its purpose. `archon-
 
 Each record names its issue as the subject and the build-queue runs that worked it as its producing runs, so `archon metrics sdlc.issues_merged --json` reports what those runs cost.
 
-Each record carries its issue's route as the `route` dimension: `investigate`, `plan`, `deliver` or `continue`. An issue's route is the one the first of its recorded build rounds that declares a route took. When none declares one, the item's intake stage stands in while it is still a route, and otherwise the record carries no route and falls in the split's `none` group. Judge a route by its share merged, its cost and its asks, split by the dimension (see [Splitting by a dimension](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/guides/metrics.md#splitting-by-a-dimension)):
+Each record carries its issue's route as the `route` dimension: `investigate`, `plan`, `deliver` or `continue`. An issue's route is the one the first of its recorded build rounds that declares a route took. When none declares one, the item's intake stage stands in while it is still a route, and otherwise the record carries no route and falls in the split's `none` group. Judge a route by its share merged, its cost and its asks, split by the dimension (see [Splitting by a dimension](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/guides/metrics.md#splitting-by-a-dimension)):
 
 ```bash
 archon metrics sdlc.issues_merged --by-dimension route --since 30d
@@ -95,7 +95,7 @@ A review round is one verdict a delivery round's review published on the pull re
 
 Only merged pull requests are measured: an open one can take another round, and a record cannot be withdrawn. The node's `review_rounds_distribution` output gives the number of pull requests per round count.
 
-A round recorded when its run was released before it decided has no verdicts on the work item. For those rounds only, the metric backfills the verdicts from the run's artifacts. Run artifacts do not last: the backfill cannot read a run whose artifact directory was removed from disk. `archon workflow cleanup` removes the artifact directory of each run it deletes, so a round whose run was cleaned up has nothing to backfill from.
+A round recorded when its run was released before it decided has no verdicts on the work item. For those rounds only, the metric backfills the verdicts from the run's artifacts. Run artifacts do not last: the backfill cannot read a run whose artifact directory was removed from disk. `archon workflow cleanup --yes` removes the artifact directory of each run it deletes, so a round whose run was cleaned up has nothing to backfill from.
 
 A merged pull request is listed in `review_rounds_skipped`, with the reason, and counts in none of these when a round without verdicts has lost its run's artifacts, when its work item dropped the build rounds that may have carried it, or when it merged without a Ready review on record.
 
@@ -120,7 +120,7 @@ Given `lines_since`, `archon-metrics-prs` also records the lines each factory pu
 A test file is one under a `__tests__`, `test`, `tests` or `spec` directory, or named `*.test.*`, `*.spec.*`, `*_test.*`, `*_spec.*` or `test_*`. Lines are counted from the patches the forge's `pr.files` reports, one read per pull request, so the window sets the cost. A pull request with a file the forge reports without a patch, such as a binary or a very large diff, is listed in `lines_skipped` and counts in neither. The records are evidence and gate nothing. The test-to-production ratio across a pack change is the two values divided, on each side of the cut:
 
 ```bash
-archon workflow run Wirasm/archon-sdlc-pack:archon-metrics-prs --input lines_since=30d
+archon workflow run --workflow Wirasm/archon-sdlc-pack:archon-metrics-prs --project my-app --input lines_since=30d
 archon metrics sdlc.test_lines_added --compare <when this checkout picked up a pack change>
 archon metrics sdlc.production_lines_added --compare <when this checkout picked up a pack change>
 ```
@@ -140,7 +140,7 @@ Both are the judge's counts: a test the judge leaves out is in neither, and cali
 
 **What the judge reads.** The judge reads the pull request's changed files, and the text of each changed file that holds test code, at the head the file list was read at. The run refuses before any judge runs when the forge plugin lacks `pr.view`, `pr.files` or `repo.file`. A file holding test code that the forge does not return as text, such as one over 1 MB on GitHub, fails that pull request's judge run, so the pull request is listed in `skipped`. A very large test file is judged from its patch alone.
 
-**What it judges by.** The judge applies the review's test lens, read when it runs, for its standard of what a valuable test is. The lens anchors on what a change promises; the judge's prompt overrides that anchor and adds its own rules. Redundancy is judged only against the tests the judge sees: a duplicate of an unchanged test elsewhere in the suite counts as protective. On Claude the judge runs with no tools; Codex does not enforce the restriction and can read the checkout.
+**What it judges by.** The judge applies the review's test lens, read when it runs, for its standard of what a valuable test is. The lens anchors on what a change promises; the judge's prompt overrides that anchor and adds its own rules. Redundancy is judged only against the tests the judge sees: a duplicate of an unchanged test elsewhere in the suite counts as protective. The judge declares `allowed_tools: []`, so it runs with no tools: `@test-value-judge` (or the `large` tier) must resolve to a provider that can apply [tool restrictions](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/workflow-language.md#allowed_tools-and-denied_tools-for-tool-restrictions), and on Codex the run is refused before it starts.
 
 ### Calibrate the judge
 

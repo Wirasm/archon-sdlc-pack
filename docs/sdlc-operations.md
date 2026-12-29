@@ -17,11 +17,11 @@ A project sets the pack's settings in `.archon/packs/Wirasm.archon-sdlc-pack.yam
 
 ## Bindings
 
-The pack installs no binding and starts nothing by itself. Its README lists the bindings it recommends and how to write and register them with [`archon pack bindings Wirasm.archon-sdlc-pack`](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/cli.md#pack-bindings): [Let it run on its own](../README.md#10-let-it-run-on-its-own). Each queue's section below says why its binding has the capacity and overlap policy it has. [Workflow triggers](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/guides/workflow-triggers.md#choose-a-resource-capacity-and-overlap-policy) explains resources, capacity and overlap.
+The pack installs no binding and starts nothing by itself. Its README lists the bindings it recommends and how to write and register them with [`archon pack bindings Wirasm.archon-sdlc-pack`](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/cli.md#pack-bindings): [Let it run on its own](../README.md#10-let-it-run-on-its-own). Each queue's section below says why its binding has the capacity and overlap policy it has. [Workflow triggers](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/guides/workflow-triggers.md#choose-a-resource-capacity-and-overlap-policy) explains resources, capacity and overlap.
 
 ## Policy and models
 
-The queues decide clear cases on their own and ask about unclear ones. The pack's default policy for each decision lives in [`.shared/policy/`](https://github.com/coleam00/Archon/tree/dev/.archon/workflows/sdlc/.shared/policy):
+The queues decide clear cases on their own and ask about unclear ones. The pack's default policy for each decision lives in [`.shared/policy/`](../.shared/policy):
 
 | File | Decides |
 |---|---|
@@ -62,14 +62,14 @@ Each stage picks its model from a concern alias, falling back to the tier it has
 
 ```bash
 archon ai alias set @reviewer codex gpt-6.1-sol                                   # every run
-archon workflow run Wirasm/archon-sdlc-pack:archon-build-queue --model @reviewer=codex/gpt-6.1-sol ...    # one run
+archon workflow run --workflow Wirasm/archon-sdlc-pack:archon-build-queue --project my-app --model @reviewer=codex/gpt-6.1-sol ...    # one run
 ```
 
 The first alias your config defines wins; `aliases:` in `.archon/config.yaml` sets them too. A lens alias overrides only its lens: with `@reviewer` on Codex and `@review-seams` on Claude, seams runs on Claude and every other lens on Codex. An alias you do not define changes nothing: its node runs on the tier it falls back to.
 
 ## The forge and the repository
 
-Every pull-request, issue and check read and write the pack makes goes through `archon forge` and an installed forge plugin. When the plugin cannot answer (no plugin for the host, no credential, a failed operation), the node refuses; nothing falls back to another tool. [Use the forge path in the SDLC pack](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/forge.md#use-the-forge-path-in-the-sdlc-pack) covers the plugin, the credential order, which operations each stage needs, and the forge check the engine runs when a pack run starts.
+Every pull-request, issue and check read and write the pack makes goes through `archon forge` and an installed forge plugin. When the plugin cannot answer (no plugin for the host, no credential, a failed operation), the node refuses; nothing falls back to another tool. [Use the forge path in the SDLC pack](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/forge.md#use-the-forge-path-in-the-sdlc-pack) covers the plugin, the credential order, which operations each stage needs, and the forge check the engine runs when a pack run starts.
 
 The queues take the repository from their `repo_host` and `repo_path` inputs, which a binding passes. Left empty, as in a run started by hand from a checkout, the repository is the one the forge's `resolve` operation finds for the checkout's remote: its only remote, or `origin` among several. A checkout whose remote resolves to no repository, or that has several remotes and no `origin`, refuses the run and says so. A checkout whose `origin` is a fork works on the fork; set both inputs to choose another repository.
 
@@ -81,13 +81,13 @@ Each issue has a work item: the state document `work/<number>` in the project's 
 
 A run that works one issue is on that issue's engine item, `issue-<number>`: intake, re-triage, every build round, and every merge run. `archon workflow runs --item issue-<number>` lists them with their questions and answers. A pass over many issues (the split queue, a scheduled build pick, the merge stage's backstop) is on no item.
 
-Each workflow declares what its ending means for the item, and [`archon workflow attention`](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/guides/workflow-triggers.md#when-nothing-follows-a-run) reads it:
+Each workflow declares what its ending means for the item, and [`archon workflow attention`](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/guides/workflow-triggers.md#when-nothing-follows-a-run) reads it:
 
 - **Ended.** A build run that ends `parked` and a merge run that ends `merged` or `parked` end the item. It leaves the attention queue, `archon workflow runs --item issue-<number>` shows the end, and a later run on the item opens it again.
 - **Not a step.** `archon-build-pick`, `archon-merge-pick`, `archon-split`, `archon-discoveries` and the metrics workflows observe. One that starts on an item, as the pick after a build run and the drain after a merge do, neither stops nor ends it, and a failed one is not listed on it.
-- **Stopped.** Every other ending that leaves no ask and no wait, and that no binding follows with a run on the item, lists the item as `stopped` with the run's summary until a run starts on it. A failed run is listed the same way. Some stops wait for a person: an item intake left at `needs_maintainer`, `needs_contract` or `blocked`. Some wait for a pass and clear when it starts the item: a build run's `continue` until a pick starts the next round, and a merge run that waits on a red base branch until the backstop starts it. An item intake routed `split` stays listed after the split queue filed its issues, because that pass is on no item; end it with [`archon workflow end`](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/cli.md#workflow-end) once nothing more will happen on it. An intake run that changed nothing (`unchanged`, `idle`, `new`) is listed too, and so is one that ends `close`: the issue it closed can be another than the one its item names, so it ends nothing.
+- **Stopped.** Every other ending that leaves no ask and no wait, and that no binding follows with a run on the item, lists the item as `stopped` with the run's summary until a run starts on it. A failed run is listed the same way. Some stops wait for a person: an item intake left at `needs_maintainer`, `needs_contract` or `blocked`. Some wait for a pass and clear when it starts the item: a build run's `continue` until a pick starts the next round, and a merge run that waits on a red base branch until the backstop starts it. An item intake routed `split` stays listed after the split queue filed its issues, because that pass is on no item; end it with [`archon item end`](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/cli.md#item-end) once nothing more will happen on it. An intake run that changed nothing (`unchanged`, `idle`, `new`) is listed too, and so is one that ends `close`: the issue it closed can be another than the one its item names, so it ends nothing.
 
-Intake and the split queue claim an item with a conditional write, in one order: most urgent, then most important, then smallest, then oldest. An untriaged item sorts after triaged ones, oldest first. The build queue and the merge stage claim nothing: each build run and each merge run is on its issue's item, and the engine [admits one run of a workflow per item](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/guides/workflow-triggers.md#one-run-of-a-workflow-per-item), so two runs never build one issue. `archon-build-pick` starts the builds in the same order.
+Intake and the split queue claim an item with a conditional write, in one order: most urgent, then most important, then smallest, then oldest. An untriaged item sorts after triaged ones, oldest first. The build queue and the merge stage claim nothing: each build run and each merge run is on its issue's item, and the engine [admits one run of a workflow per item](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/guides/workflow-triggers.md#one-run-of-a-workflow-per-item), so two runs never build one issue. `archon-build-pick` starts the builds in the same order.
 
 A claim takes the work item's engine lease. The next pickup releases a claim whose lease the engine reports ended: its run completed, was cancelled or abandoned, or was deleted. A claim whose run is pending, running, paused or failed is never released, because a failed run can resume. Abandon the run to free its claim. There is no age timeout. A queue run that claims nothing while a stored item is stuck, because its document does not parse or its claim's run holds no engine lease, names the item and completes with a failed outcome, so the attention watch shows it. Each stuck item is reported once: the report is recorded in the item's history, and later idle runs leave the item out until something else changes it. A document that does not parse cannot carry that record, so every idle run reports it.
 
@@ -112,7 +112,7 @@ A claim that carries no lease of its run is held, and an idle pass names it. Aba
 - **Inputs.** `label_actor` is the one input that can create a promotion, never trust. Only the binding, or someone with access to the install, can supply it.
 - **Handoff.** A run that routes its issue to a build ends with that route as its outcome (`investigate`, `plan`, `deliver` or `continue`). The `build-after-intake` run-ended binding then starts the issue's first build round on the issue's item, with no node firing anything. A run that leaves its issue on a build route that waits for no round, such as one started by an edit to an issue already built, ends `unchanged` and starts nothing. A start that finds every slot busy is skipped, and the next pick starts the issue. The start names the issue, so it is built whatever `orders_only` says: an install that builds only work orders does not register this binding.
 
-Two bindings in the GitHub source plugin's configuration start intake: `intake-issues` on an issue opened, edited or reopened, and `intake-labels` on `archon-triage` added. They share one resource with `overlap: queue` and a capacity of 10: each run triages one issue and changes no checkout, so up to ten issues are triaged at once and a later event queues behind them. The label binding's predicate names that label only to save runs: intake ignores any other label, and the pack's own route-label writes start no intake run. A binding file written before this change still lists the route labels; write it again with `archon pack bindings Wirasm.archon-sdlc-pack --only intake-labels`.
+Two [event bindings](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/guides/workflow-triggers.md#change-event-sources-and-bindings) start intake: `intake-issues` on an issue opened, edited or reopened, and `intake-labels` on `archon-triage` added. They share one resource with `overlap: queue` and a capacity of 10: each run triages one issue and changes no checkout, so up to ten issues are triaged at once and a later event queues behind them. The label binding's predicate names that label only to save runs: intake ignores any other label, and the pack's own route-label writes start no intake run. A binding file written before this change still lists the route labels; apply the pack's bindings again with `archon pack bindings Wirasm.archon-sdlc-pack --apply`.
 
 ## Build queue
 
@@ -121,9 +121,9 @@ Two bindings in the GitHub source plugin's configuration start intake: `intake-i
 ### What gets built
 
 - **Waiting items.** An item waits for the build queue when its work item's stage is a ready route (deliver, continue, plan or investigate) and the queue has not recorded it, or recorded it as waiting for its next round. A `split` item is the split queue's. A re-triage after the queue's last round began starts the item over, and the merge queue leaves such an item alone until that round ends. The queue writes no labels.
-- **One run, one issue.** A build run builds the issue `--input number=<n>` names and must be on that issue's item: `archon workflow run Wirasm/archon-sdlc-pack:archon-build-queue --input number=42 --item issue-42`. The engine admits one build run per item, so a second start for the issue waits or is skipped. One launch per issue lets you choose what a run builds and, with the launch's config, which provider builds it. A run refuses before any agent, with why, when it is on another item or none, the issue has no work item, its work item belongs to another repository, or its stage and build status show it does not wait.
+- **One run, one issue.** A build run builds the issue `--input number=<n>` names and must be on that issue's item: `archon workflow run --workflow Wirasm/archon-sdlc-pack:archon-build-queue --project my-app --input number=42 --item issue-42`. The engine admits one build run per item, so a second start for the issue waits or is skipped. One launch per issue lets you choose what a run builds and, with the launch's config, which provider builds it. A run refuses before any agent, with why, when it is on another item or none, the issue has no work item, its work item belongs to another repository, or its stage and build status show it does not wait.
 - **The pick.** `archon-build-pick` lists every waiting item in pickup order and fires your `build-queue` binding once for each, on the issue's item. The binding admits as many as its capacity has free slots and skips the rest, and the engine skips an issue a build run already holds, so a pick holds no build slot and an item still building, or one that found no slot, is fired again by the next pick. A pick runs on its schedule, and the engine starts one when a build run ends (`build-pick-after-build`), so a freed slot and an item's next round do not wait for the schedule. A build run that failed or was cancelled no longer holds its item, so the next scheduled pick starts the item again.
-- **A message.** A pick with a message, such as `archon workflow run Wirasm/archon-sdlc-pack:archon-build-pick "build the retry fix"`, has an agent resolve the message through the forge's reads to one typed decision:
+- **A message.** A pick with a message, such as `archon workflow run --workflow Wirasm/archon-sdlc-pack:archon-build-pick --project my-app --input build_queue_binding=<file> --message "build the retry fix"`, has an agent resolve the message through the forge's reads to one typed decision:
   - build one issue, whose build run the pick starts, refusing with why when the issue does not wait;
   - choose between several, which pauses as an attention item labelled `kind: pick`, recommending the issue the message most likely means, and starts the build of the issue you pick;
   - write a [work order](#work-orders) for several issues to build, starting none of them;
@@ -149,7 +149,7 @@ Two bindings in the GitHub source plugin's configuration start intake: `intake-i
 - **Round cap.** When a round ends wanting another and `round_limit` rounds (default 3) have run since the item's scope last changed, by a re-triage or a maintainer's answer, the agent also compares their reviews. Each round finding new defects asks the scope question instead of running another round.
 - **Writes.** The queue pushes the commits the round left unpushed (never forcing, and reading the remote head back), then records the decision on the work item in one conditional write.
 - **An already reviewed pull request.** When the route agent finds the pull request already reviewed Ready at its current head, the queue takes it out of draft without another round, checking the head before and after. A head that changed in between fails the run and puts the pull request back to draft. If that correction fails too, the failure reports the observed head, state and draft status: inspect the pull request, restore draft if it is still open and ready, and review its current head before marking it ready. The merge queue still owns the exact-head review and merge checks.
-- **Dead rounds.** A run that ended before it recorded its round, by failing or being cancelled, leaves the item waiting, and the next round does not know a pull request that run opened. Resume a failed run with `archon workflow resume <run-id>` so it records its own round. After a run you abandoned, re-triage the item: triage looks for the pull request and routes the item to continue it.
+- **Dead rounds.** A run that ended before it recorded its round, by failing or being cancelled, leaves the item waiting, and the next round does not know a pull request that run opened. Resume a failed run with `archon workflow resume --run <run-id>` so it records its own round. After a run you abandoned, re-triage the item: triage looks for the pull request and routes the item to continue it.
 - **An unresolved pull request create.** When a round's pull request create was submitted but no pull request could be verified, the delivery reports `pr_create_unresolved`. The build queue then refuses to select another pull request or branch for the item until a newer triage settles it: it names the reconciled pull request, or names none and the next round opens one.
 - **Closed issues.** An item whose issue was closed is parked without an agent.
 
@@ -175,7 +175,7 @@ Five bindings run the queue. `build-queue` starts one build run for one issue an
 
 The pick's `build_queue_binding` input names the `build-queue` file, and the pick refuses to run without it. Its `intake_binding` input names the `intake` file; a pick node that would start intake refuses while it is empty. Pick files written before `intake` existed lack it: write `intake`, `build-pick` and `build-pick-after-build` again with `--only` and `--force`. A binding set written before the pick has a scheduled `build-queue` and no pick: write the four again with `archon pack bindings Wirasm.archon-sdlc-pack --only build-queue,build-after-intake,build-pick,build-pick-after-build --force`, remove the old `build-queue` schedule, schedule `build-pick`, and register the run-ended files with `archon trigger add`. A scheduled start of `archon-build-queue` names no issue and is refused.
 
-A build round starts as soon as intake routes an issue only when the intake run is on the issue's item and `build-after-intake` is registered. Intake bindings written before the item mapping start runs on no item, which hand nothing on: write `intake-issues` and `intake-labels` again with `--only` and `--force`, replace their entries in the source plugin's configuration, and register `build-after-intake` with `archon trigger add`.
+A build round starts as soon as intake routes an issue only when the intake run is on the issue's item and `build-after-intake` is registered. Intake bindings written before the item mapping start runs on no item, which hand nothing on: apply the pack's bindings again with [`archon pack bindings Wirasm.archon-sdlc-pack --apply`](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/cli.md#apply-a-packs-bindings), which updates the intake bindings you run and registers `build-after-intake`.
 
 ### Work orders
 
@@ -184,7 +184,9 @@ A work order is the set of work items you approved for the factory, so the pick'
 An order is one state document, `work-order/<id>`, in the project's state scope, whose key is the repository's `owner/repo`. The easiest way to write one is to name its members in a pick's message:
 
 ```bash
-archon workflow run Wirasm/archon-sdlc-pack:archon-build-pick "build #123, #130 and the Pi login fixes" --detach
+archon workflow run --workflow Wirasm/archon-sdlc-pack:archon-build-pick --project my-app \
+  --input build_queue_binding=<file> --input intake_binding=<file> \
+  --message "build #123, #130 and the Pi login fixes" --no-follow
 ```
 
 The agent resolves the message to issues and declares the order's `id`, its members and the parts of the message it could not resolve, with why. An order written this way has at least two members. The run writes the document as `open`, approved by the run's Archon user (its id, which `archon user list` names) at the time of the write; a run with no recorded user refuses. The write is conditional on the document not existing, so an `id` already taken refuses the run and leaves that order as it was. A member intake has never seen gets an `archon-intake` run started detached. The run starts none of the members, and the `order` node's summary lists the order, the members sent to intake and the unresolved parts. Later picks, with `orders_only` on, start them.
@@ -239,13 +241,13 @@ The run refuses before it starts when the forge plugin lacks an operation the st
 
 ### What it reads
 
-The stage judges and merges against the base branch: the branch the issue's item lands on ([`workflow landing`](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/cli.md#workflow-landing)), else the default branch.
+The stage judges and merges against the base branch: the branch the issue's item lands on ([`landing record`](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/cli.md#landing)), else the default branch.
 
 The run reads the pull request's head, how many commits of the base branch it lacks, whether it merges cleanly, CI and unresolved review threads at the head, and the review verdict. Every read that names a commit must name the head. Under [`ci: none`](#pack-settings) it also reads the latest validation the item's build rounds recorded: the commit and whether it passed.
 
 Only a review comment a listed maintainer wrote counts (`.archon/sdlc/policy/maintainers.json` on the default branch); verdicts from other authors are ignored. So the login that authors the pack's published reviews must be on the list, and anyone on it can publish a verdict that passes the gate. A pull request with two trusted review comments has no verdict.
 
-A failed read fails the run, and the item stays as it was. The [backstop](#the-stages-bindings) does not start an item whose newest merge run failed: the run stays in `archon workflow runs --open`, and you resume it with `archon workflow resume <run-id>` or end it with `archon workflow abandon <run-id>`, after which the backstop starts the item again.
+A failed read fails the run, and the item stays as it was. The [backstop](#the-stages-bindings) does not start an item whose newest merge run failed: the run stays in `archon workflow runs --open`, and you resume it with `archon workflow resume --run <run-id>` or end it with `archon workflow abandon --run <run-id>`, after which the backstop starts the item again.
 
 ### How a run decides
 
@@ -278,7 +280,7 @@ Before merging, the agent rechecks the pull request's closing keyword against th
 
 ### What it waits for
 
-A run that cannot merge yet ends with outcome `waiting`. It holds no slot, no session and no claim while the item waits. When its checks are pending at its head under `ci: forge`, or the agent just re-ran them, the run leaves a `checks` [wait](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/workflow-language.md#waits-what-an-item-waits-for-outside-archon) on the item about that head commit, and a completed check at exactly that commit starts the stage again.
+A run that cannot merge yet ends with outcome `waiting`. It holds no slot, no session and no claim while the item waits. When its checks are pending at its head under `ci: forge`, or the agent just re-ran them, the run leaves a `checks` [wait](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/workflow-language.md#waits-what-an-item-waits-for-outside-archon) on the item about that head commit, and a completed check at exactly that commit starts the stage again.
 
 A check at any other commit, such as an older head, meets no wait and starts nothing. Each completed check is its own event, so a run woken while other checks still run waits again without the agent. A red check wakes the agent. Each wait is expected within 60 minutes; past that the item is listed in `archon workflow attention` as an overdue wait, and the next backstop pass starts it.
 
@@ -310,11 +312,11 @@ What follows a merge run is a binding on its outcome, not a step of the run:
 
 ### What it asks
 
-An unclear pull request ends its run with outcome `asked` and one [ask](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/workflow-language.md#asks-decisions-a-run-leaves-on-its-item) on the issue's item. `archon workflow attention` lists it with no run behind it; answer it with `archon workflow answer --ref ask:<id> --choose <option> --text "<why>"`. The agent writes the question, what is at stake and its recommendation. The ask always has exactly three options, the same on every ask, and the answer starts the stage again through `merge-after-answer`:
+An unclear pull request ends its run with outcome `asked` and one [ask](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/workflow-language.md#asks-decisions-a-run-leaves-on-its-item) on the issue's item. `archon workflow attention` lists it with no run behind it; answer it with `archon workflow answer --ref ask:<id> --choose <option> --text "<why>"`. The agent writes the question, what is at stake and its recommendation. The ask always has exactly three options, the same on every ask, and the answer starts the stage again through `merge-after-answer`:
 
 - **`merge`** approves the pull request at the head that was asked about. The stage runs again and merges it if the gate still holds there, or ends waiting for its checks.
 - **`return`** sends the pull request back. The run ends `returned`, which starts the issue's next build round, with your answer's words as what to change: they are written into the issue body as a dated "Current scope" section, and the round reads them as the contract.
-- **`park`** stops work on the item. Nothing starts by itself, and the pull request stays open, until the build queue readies the item again or you start the merge stage on it by hand: `archon trigger fire --config <merge-queue file> --item issue-<number>`. That run judges the pull request like any other.
+- **`park`** stops work on the item. Nothing starts by itself, and the pull request stays open, until the build queue readies the item again or you start the merge stage on it by hand: `archon trigger fire --binding <merge-queue file> --item issue-<number>`. That run judges the pull request like any other.
 
 To ask for something else, choose the nearest option and say it in the text. Text alone, naming no option, starts nothing: the stage never reads an answer's words to guess what was meant, and the command says that nothing was started. A withdrawn ask starts nothing either. In both cases the item stays as asked until the build queue readies it again.
 
@@ -327,11 +329,11 @@ Every start of the merge stage shares the resource `merge` with a capacity of 1 
 | `merge-after-build` | a build round ends `ready` |
 | `merge-after-checks` | a check completes at the head a `checks` wait names |
 | `merge-after-answer` | the stage's ask is answered with `merge`, `return` or `park` |
-| `merge-queue` | fired for one item: by the backstop, or by hand with `archon trigger fire --config <file> --item issue-<number>` |
+| `merge-queue` | fired for one item: by the backstop, or by hand with `archon trigger fire --binding <file> --item issue-<number>` |
 
 `merge-pick` schedules the backstop every 30 minutes, with `overlap: skip`. `build-after-merge-return`, `discoveries-after-merge` and `intake-after-merge` are the bindings on the stage's outcome described above.
 
-The check binding is an event binding for the GitHub source plugin, so it needs a server with a webhook subscribed to check runs and commit statuses, as intake's bindings do. Without it the stage still merges: a waiting item's wait goes overdue after an hour and the next backstop pass starts it.
+The check binding is an event binding for the GitHub source plugin, so its source needs [`observe`](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/guides/workflow-triggers.md#what-a-delivery-starts) and a GitHub credential to read with, as intake's bindings do. With a webhook subscribed to check runs and commit statuses the read follows a check within seconds, and the server does not start until the source declares `observe`; without a webhook it happens on the source's poll. Without the binding the stage still merges: a waiting item's wait goes overdue after an hour and the next backstop pass starts it.
 
 ## Discoveries
 
@@ -351,9 +353,9 @@ The `discoveries` binding starts a pass on a schedule, with `overlap: skip`: a s
 
 ## Worktree cleanup
 
-The pack has no cleanup workflow. Merged worktrees are removed by the engine's merged sweep, [`archon isolation cleanup --merged`](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/cli.md#isolation-cleanup-days), across every project registered on the install. A server runs it on its cleanup schedule. An install that runs only the CLI schedules the same sweep with [`archon isolation cleanup schedule install`](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/cli.md#isolation-cleanup-schedule).
+The pack has no cleanup workflow. Merged worktrees are removed by the engine's merged sweep, [`archon isolation cleanup --merged`](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/cli.md#isolation-cleanup), across every project registered on the install. A server runs it on its cleanup schedule. An install that runs only the CLI schedules the same sweep with [`archon isolation cleanup schedule install`](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/cli.md#isolation-cleanup-schedule).
 
-The sweep removes each merged worktree with its local branch, including a branch the worktree adopted instead of creating. A worktree with uncommitted changes, one a run can still claim, or one with a commit the merge does not cover stays. Remote branches are retained with a warning; on GitHub, enable **Automatically delete head branches** in repository settings, or follow the [remote branch recovery procedure](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/cli.md#recovering-remote-branch-cleanup).
+The sweep removes each merged worktree with its local branch, including a branch the worktree adopted instead of creating. A worktree with uncommitted changes, one a run can still claim, or one with a commit the merge does not cover stays. Remote branches are never deleted; on GitHub, enable **Automatically delete head branches** in repository settings, or follow the [remote branch recovery procedure](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/cli.md#recovering-remote-branch-cleanup).
 
 Who removes each checkout:
 

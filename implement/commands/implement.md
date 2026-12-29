@@ -107,4 +107,4 @@ Before declaring `green: true`, verify it: re-read the full diff of this run (`g
 
 ## Docker verification builds
 
-For disposable Docker verification builds, follow the [Docker verification guidance](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/variables.md#disposable-docker-verification-images).
+For disposable Docker verification builds, follow the [Docker verification guidance](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/variables.md#disposable-docker-verification-images).

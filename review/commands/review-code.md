@@ -59,4 +59,4 @@ Verify the file exists and every `file:line` in it is real, then reply with one 
 
 ## Docker verification builds
 
-For disposable Docker verification builds, follow the [Docker verification guidance](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/reference/variables.md#disposable-docker-verification-images).
+For disposable Docker verification builds, follow the [Docker verification guidance](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/reference/variables.md#disposable-docker-verification-images).

@@ -23,13 +23,13 @@ Every workflow in the pack is described in [SDLC pack workflows](sdlc-workflows.
 
 The pack's README owns the setup: [Set up the pack](../README.md#set-up-the-pack). It is an ordered guide with the command for each step, the check that proves it and the decisions that are yours, written so you can point your coding agent at it. It covers the forge plugin and credential, the maintainer list, the pack's settings, a first run of each queue by hand, answering what the factory asks, and the trigger bindings that let it run on its own.
 
-Before the first run, write an issue the factory can build. The issue body is the contract every round is measured against: state the problem, why it is worth solving, why now, the desired outcome, the invariants, and acceptance; see [The input is the contract](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/getting-started/quick-start.md#the-input-is-the-contract). The build queue asks you for a missing element instead of guessing it.
+Before the first run, write an issue the factory can build. The issue body is the contract every round is measured against: state the problem, why it is worth solving, why now, the desired outcome, the invariants, and acceptance; see [The input is the contract](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/getting-started/quick-start.md#the-input-is-the-contract). The build queue asks you for a missing element instead of guessing it.
 
-Once it runs, [Operate the SDLC factory](sdlc-operations.md) says how each queue behaves, and [Operate runs](https://github.com/coleam00/Archon/blob/v0.18.0/packages/docs-web/src/content/docs/getting-started/operate.md) covers answering, resuming and stopping runs.
+Once it runs, [Operate the SDLC factory](sdlc-operations.md) says how each queue behaves, and [Operate runs](https://github.com/coleam00/Archon/blob/v0.21.0/packages/docs-web/src/content/docs/getting-started/operate.md) covers answering, resuming and stopping runs.
 
 ## What the pack writes
 
-Everything below is written as the `gh` account, to the repository the queues name.
+Everything below is written as the forge account whose credential the pack uses, to the repository the queues name.
 
 | Where | What | Who |
 |---|---|---|
@@ -41,7 +41,7 @@ Everything below is written as the `gh` account, to the repository the queues na
 | Pull requests | Opens a draft, updates its description, posts one review comment and edits it in place, replies to and resolves review threads, marks it ready and back to draft. The description says `Closes #N` only when the review found every acceptance item met and no dated ruling on the issue keeps it open. Before merging, the merge queue rechecks the keyword against the review's stamped coverage and the issue's latest ruling, and corrects it in either direction | Build queue rounds; merge queue |
 | CI | Reruns a pull request's failed jobs once, when the red is outside the change. A red default branch is never rerun: the merge run waits and its summary names the diagnosis | Merge queue |
 | Merges | Merges through the gate, pinned to the reviewed head. Deletes no branch | Merge queue |
-| Worktrees and branches | If you schedule it, removes each merged worktree with its local branch, including a branch Archon adopted. Remote branches stay, with a warning | `archon isolation cleanup schedule install` |
+| Worktrees and branches | If you schedule it, removes each merged worktree with its local branch, including a branch Archon adopted. Remote branches stay | `archon isolation cleanup schedule install` |
 
 On your machine it keeps state documents (`archon state list --prefix work/`), worktrees and run artifacts under `~/.archon/`.
 
