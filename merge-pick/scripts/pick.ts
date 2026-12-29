@@ -19,13 +19,24 @@
  * Bound inputs: the workflow's INPUTS_MERGE_QUEUE_BINDING.
  */
 
+import { readFileSync } from 'node:fs';
 import { emit, input, items, refuse, runId as workflowRunId, state, trigger } from 'archon:script';
 import { sameRepo } from '../../.shared/identity.ts';
+import { record } from '../../.shared/inputs.ts';
 import { mergeWaits } from '../../.shared/merge.ts';
 import { workflowRepo } from '../../.shared/remote.ts';
 import { itemKey, PICKUP_ORDER, read, sortCandidates } from '../../.shared/workitem.ts';
 
-const STAGE = 'archon-merge-queue';
+/**
+ * The merge stage's name on the runs, waits and queued starts it leaves: the workflow the
+ * binding starts. An installed copy's is `<owner>/<plugin>:archon-merge-queue`, so the
+ * name this pack gives the workflow would match none of them.
+ */
+function stageName(binding: string): string {
+  const name = record(record(record(JSON.parse(readFileSync(binding, 'utf8')))?.binding)?.launch)?.workflowName;
+  if (typeof name !== 'string') throw new Error(`${binding} names no workflow to start`);
+  return name;
+}
 
 /**
  * The items this pass must not start: one something already starts a merge run on (an
@@ -41,15 +52,15 @@ const STAGE = 'archon-merge-queue';
  * stays in `archon workflow runs --open`, and resuming or abandoning it is the
  * operator's action; a run that then completes or is cancelled frees the item.
  */
-function alreadyHeld(): Set<string> {
+function alreadyHeld(stage: string): Set<string> {
   const keys = new Set<string>();
   let page = items({ limit: 100 });
   for (;;) {
     for (const entry of page.items) {
-      const waits = entry.waits.some(wait => wait.workflow === STAGE && !wait.overdue);
-      const queued = entry.queued.some(start => start.workflow === STAGE);
+      const waits = entry.waits.some(wait => wait.workflow === stage && !wait.overdue);
+      const queued = entry.queued.some(start => start.workflow === stage);
       // Runs are listed in the order they started.
-      const newest = entry.runs.filter(run => run.workflow === STAGE).at(-1)?.status;
+      const newest = entry.runs.filter(run => run.workflow === stage).at(-1)?.status;
       if (waits || queued || newest === 'pending' || newest === 'running' || newest === 'failed') keys.add(entry.item.key);
     }
     if (page.next === null) return keys;
@@ -62,7 +73,7 @@ function main(): void {
   if (binding === '') throw new Error('merge_queue_binding is empty; the backstop starts merge runs only through that binding');
   const repo = workflowRepo();
   const runId = workflowRunId();
-  const held = alreadyHeld();
+  const held = alreadyHeld(stageName(binding));
   const waiting = state.listValues('work/')
     .map(stored => read(stored.name, stored))
     .filter(item => item !== undefined)
